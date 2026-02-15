@@ -217,16 +217,18 @@ export function AssignedToolsTable({
   );
 
   const handleRowSelectionChange = useCallback(
-    (newRowSelection: RowSelectionState) => {
-      setRowSelection(newRowSelection);
+    (newRowSelection: RowSelectionState | ((old: RowSelectionState) => RowSelectionState)) => {
+      const updatedSelection = typeof newRowSelection === "function" ? newRowSelection(rowSelection) : newRowSelection;
+      setRowSelection(updatedSelection);
 
-      const newSelectedTools = Object.keys(newRowSelection)
-        .map((index) => tools[Number(index)])
-        .filter(Boolean);
+      // Map tool IDs back to ToolWithAssignmentsData
+      const newSelectedTools = Object.keys(updatedSelection)
+        .map((id) => tools.find(t => t.id === id))
+        .filter((t): t is ToolWithAssignmentsData => !!t);
 
       setSelectedTools(newSelectedTools);
     },
-    [tools],
+    [tools, rowSelection],
   );
 
   const handleSearchChange = useCallback(
@@ -943,6 +945,7 @@ export function AssignedToolsTable({
             onPaginationChange={handlePaginationChange}
             rowSelection={rowSelection}
             onRowSelectionChange={handleRowSelectionChange}
+            getRowId={(row) => row.id}
           />
         )}
       </div>
