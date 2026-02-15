@@ -49,7 +49,7 @@ export function A2AConnectionInstructions({
   const tokens = tokensData?.tokens;
   const [copiedUrl, setCopiedUrl] = useState(false);
   const [copiedChatLink, setCopiedChatLink] = useState(false);
-  const [copiedCode, setCopiedCode] = useState(false);
+  const [copiedCodeId, setCopiedCodeId] = useState<string | null>(null);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [selectedTokenId, setSelectedTokenId] = useState<string | null>(null);
   const [connectionUrl, setConnectionUrl] = useState<string>(
@@ -59,7 +59,7 @@ export function A2AConnectionInstructions({
   const [exposedTokenValue, setExposedTokenValue] = useState<string | null>(
     null,
   );
-  const [isCopyingCode, setIsCopyingCode] = useState(false);
+  const [copyingCodeId, setCopyingCodeId] = useState<string | null>(null);
 
   // Mutations for fetching token values
   const fetchUserTokenMutation = useFetchUserTokenValue();
@@ -218,8 +218,8 @@ curl -X GET "${agentCardUrl}" \\
   );
 
   const handleCopyCode = useCallback(
-    async (code: string) => {
-      setIsCopyingCode(true);
+    async (code: string, id: string) => {
+      setCopyingCodeId(id);
       // Fetch real token if available
       let tokenValue = tokenForDisplay;
 
@@ -241,10 +241,10 @@ curl -X GET "${agentCardUrl}" \\
 
       const codeWithRealToken = code.replace(tokenForDisplay, tokenValue);
       await navigator.clipboard.writeText(codeWithRealToken);
-      setCopiedCode(true);
+      setCopiedCodeId(id);
       toast.success("Code copied with token");
-      setTimeout(() => setCopiedCode(false), 2000);
-      setIsCopyingCode(false);
+      setTimeout(() => setCopiedCodeId(null), 2000);
+      setCopyingCodeId(null);
     },
     [
       tokenForDisplay,
@@ -437,15 +437,15 @@ curl -X GET "${agentCardUrl}" \\
               variant="ghost"
               size="sm"
               className="gap-2"
-              onClick={() => handleCopyCode(curlCode)}
-              disabled={isCopyingCode}
+              onClick={() => handleCopyCode(curlCode, "send-message")}
+              disabled={!!copyingCodeId}
             >
-              {isCopyingCode ? (
+              {copyingCodeId === "send-message" ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
                   <span>Copying...</span>
                 </>
-              ) : copiedCode ? (
+              ) : copiedCodeId === "send-message" ? (
                 <>
                   <Check className="h-4 w-4 text-green-500" />
                   <span>Copied!</span>
@@ -497,15 +497,15 @@ curl -X GET "${agentCardUrl}" \\
               variant="ghost"
               size="sm"
               className="gap-2"
-              onClick={() => handleCopyCode(agentCardCurlCode)}
-              disabled={isCopyingCode}
+              onClick={() => handleCopyCode(agentCardCurlCode, "agent-card")}
+              disabled={!!copyingCodeId}
             >
-              {isCopyingCode ? (
+              {copyingCodeId === "agent-card" ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
                   <span>Copying...</span>
                 </>
-              ) : copiedCode ? (
+              ) : copiedCodeId === "agent-card" ? (
                 <>
                   <Check className="h-4 w-4 text-green-500" />
                   <span>Copied!</span>
